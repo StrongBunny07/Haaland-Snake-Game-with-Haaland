@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Haaland Snake — 8×8 Pitch Edition</title>
+  <meta name="description" content="Play classic Snake on an 8×8 football pitch with Erling Haaland as the snake head chasing laughing Kylian Mbappé fruits." />
+  <link rel="icon" type="image/png" href="assets/haaland-head.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1>Haaland Snake</h1>
+        <p class="subtitle">8×8 pitch · eat the Mbappé fruits · don't hit walls or yourself</p>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Scoreboard">
+      <div class="stat">
+        <span class="stat-label">Score</span>
+        <span class="stat-value" id="scoreValue">0</span>
+      </div>
+      <div class="stat stat-divider">
+        <span class="stat-label">Best</span>
+        <span class="stat-value stat-gold" id="bestValue">0</span>
+      </div>
+      <div class="stat stat-divider">
+        <span class="stat-label">Length</span>
+        <span class="stat-value" id="lengthValue">3<small>/64</small></span>
+      </div>
+      <div class="hud-actions">
+        <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause or resume game" title="Pause (P)" disabled>
+          <svg id="pauseIcon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor" />
+            <rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor" />
+          </svg>
+          <svg id="playIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M7 4.5l12 7.5-12 7.5V4.5z" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true" title="Sound on/off">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+            <path d="M16.5 8.2a5 5 0 0 1 0 7.6M19.2 5.5a8.8 8.8 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+            <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="controls-bar" aria-label="Difficulty selector">
+      <span class="controls-label">Tempo</span>
+      <div class="segmented" role="group" aria-label="Game speed">
+        <button type="button" class="seg-btn" data-speed="chill">Chill</button>
+        <button type="button" class="seg-btn active" data-speed="match">Match</button>
+        <button type="button" class="seg-btn" data-speed="turbo">Turbo</button>
+      </div>
+    </section>
+
+    <section class="board-shell">
+      <div class="board-frame">
+        <canvas id="gameCanvas" width="512" height="512" aria-label="8 by 8 Haaland Snake game board"></canvas>
+
+        <!-- Start Overlay -->
+        <div id="startOverlay" class="overlay">
+          <div class="matchup">
+            <div class="face-token haaland-token">
+              <img src="assets/haaland-head.png" alt="Erling Haaland" />
+            </div>
+            <span class="vs-badge">VS</span>
+            <div class="face-token mbappe-token">
+              <img src="assets/mbappe-fruit.png" alt="Kylian Mbappé" />
+            </div>
+          </div>
+          <h2>Kick Off</h2>
+          <p class="overlay-copy">Use Arrow keys, WASD, or swipe to guide Haaland across the 8×8 pitch.</p>
+          <button id="startBtn" class="primary-btn" type="button">Start Match</button>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="overlay hidden">
+          <h2>Paused</h2>
+          <p class="overlay-copy">Press <strong>P</strong> or Space to resume.</p>
+          <button id="resumeBtn" class="primary-btn" type="button">Resume</button>
+        </div>
+
+        <!-- Game Over / Victory Overlay -->
+        <div id="endOverlay" class="overlay hidden">
+          <p id="endKicker" class="end-kicker">Full Time</p>
+          <h2 id="endTitle">Game Over</h2>
+          <p id="endReason" class="overlay-copy">Haaland ran into the touchline.</p>
+          <div class="end-stats">
+            <div>
+              <span class="end-stat-label">Score</span>
+              <span class="end-stat-value" id="finalScore">0</span>
+            </div>
+            <div>
+              <span class="end-stat-label">Best</span>
+              <span class="end-stat-value stat-gold" id="finalBest">0</span>
+            </div>
+            <div>
+              <span class="end-stat-label">Length</span>
+              <span class="end-stat-value" id="finalLength">3/64</span>
+            </div>
+          </div>
+          <button id="restartBtn" class="primary-btn" type="button">Play Again</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="dpad" aria-label="Touch direction controls">
+      <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move up">▲</button>
+      <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move left">◀</button>
+      <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move down">▼</button>
+      <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move right">▶</button>
+    </section>
+
+    <footer class="footer">
+      <p class="key-hint">Keys: <strong>↑ ↓ ← →</strong> or <strong>W A S D</strong> · <strong>P</strong> Pause · <strong>Space</strong> Start / Restart</p>
+      <p class="credits">
+        Photos via Wikimedia Commons:
+        <a href="https://commons.wikimedia.org/wiki/File:Erling_Haaland_2023_(cropped-v2).jpg" target="_blank" rel="noopener">Erling Haaland</a>
+        (Jacek Stanislawek, CC BY-SA 4.0) ·
+        <a href="https://commons.wikimedia.org/wiki/File:Picture_with_Mbapp%C3%A9_(cropped)_(cropped).jpg" target="_blank" rel="noopener">Kylian Mbappé</a>
+        (CC0)
+      </p>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
