@@ -1,10 +1,10 @@
 (() => {
   "use strict";
 
-  const GRID_SIZE = 8;
+  const GRID_SIZE = 15;
   const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
-  const STORAGE_KEY_BEST = "haaland_snake_8x8_best_v1";
-  const STORAGE_KEY_SPEED = "haaland_snake_8x8_speed_v1";
+  const STORAGE_KEY_BEST = "haaland_snake_15x15_best_v1";
+  const STORAGE_KEY_SPEED = "haaland_snake_15x15_speed_v1";
 
   const SPEED_PRESETS = {
     chill: { base: 420, step: 4, min: 280 },
@@ -89,7 +89,7 @@
   let prevSnake = [];
   let dir = "right";
   let dirQueue = [];
-  let fruit = { x: 5, y: 3 };
+  let fruit = { x: 10, y: 7 };
   let score = 0;
 
   let lastFrameTime = 0;
@@ -103,7 +103,7 @@
   let floaters = [];
 
   // Canvas high-DPI setup
-  let boardPx = 512;
+  let boardPx = 525;
   let cellPx = boardPx / GRID_SIZE;
 
   function resizeCanvas() {
@@ -168,10 +168,11 @@
 
   // Initialization / reset
   function initMatch() {
+    const mid = Math.floor(GRID_SIZE / 2);
     snake = [
-      { x: 3, y: 4 }, // Haaland head
-      { x: 2, y: 4 },
-      { x: 1, y: 4 },
+      { x: mid, y: mid }, // Haaland head
+      { x: mid - 1, y: mid },
+      { x: mid - 2, y: mid },
     ];
     prevSnake = snake.map((s) => ({ ...s }));
     dir = "right";
@@ -255,10 +256,10 @@
     updateHud();
 
     if (victory) {
-      endKickerEl.textContent = "Clean Sweep · 64/64";
+      endKickerEl.textContent = `Clean Sweep · ${TOTAL_CELLS}/${TOTAL_CELLS}`;
       endKickerEl.classList.add("victory");
       endTitleEl.textContent = "Golden Boot!";
-      endReasonEl.textContent = "Haaland cleared the entire 8×8 pitch.";
+      endReasonEl.textContent = `Haaland cleared the entire ${GRID_SIZE}×${GRID_SIZE} pitch.`;
       sfxVictory();
     } else {
       endKickerEl.textContent = "Full Time";
@@ -298,7 +299,7 @@
     const colors = ["#f5c542", "#6cabdd", "#ffffff", "#ffe082"];
     for (let i = 0; i < 16; i++) {
       const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
-      const speed = cellPx * (1.5 + Math.random() * 2.4);
+      const speed = cellPx * (1.8 + Math.random() * 2.6);
       particles.push({
         x: cx,
         y: cy,
@@ -306,13 +307,13 @@
         vy: Math.sin(angle) * speed,
         life: 0,
         maxLife: 0.38 + Math.random() * 0.22,
-        radius: 3 + Math.random() * 4,
+        radius: Math.max(2, cellPx * 0.08 + Math.random() * cellPx * 0.08),
         color: colors[i % colors.length],
       });
     }
     floaters.push({
       x: cx,
-      y: cy - cellPx * 0.2,
+      y: cy - cellPx * 0.35,
       text: "+1 GOAL!",
       life: 0,
       maxLife: 0.72,
@@ -329,13 +330,11 @@
 
     const head = snake[0];
     const delta = DIRS[dir];
-    const next = { x: head.x + delta.x, y: head.y + delta.y };
-
-    // Wall collision
-    if (next.x < 0 || next.x >= GRID_SIZE || next.y < 0 || next.y >= GRID_SIZE) {
-      endGame(false, "Haaland ran straight into the touchline.");
-      return;
-    }
+    // Wrap seamlessly across pitch edges; only catching yourself ends the game
+    const next = {
+      x: (head.x + delta.x + GRID_SIZE) % GRID_SIZE,
+      y: (head.y + delta.y + GRID_SIZE) % GRID_SIZE,
+    };
 
     const willEat = fruit && next.x === fruit.x && next.y === fruit.y;
     // Moving onto the current tail tip is safe if we aren't growing this tick
@@ -343,7 +342,7 @@
     const hitSelf = bodyToCheck.some((seg) => seg.x === next.x && seg.y === next.y);
 
     if (hitSelf) {
-      endGame(false, "Haaland tripped over his own trail.");
+      endGame(false, "Haaland caught his own tail.");
       return;
     }
 
@@ -396,18 +395,18 @@
 
     // Center circle
     ctx.beginPath();
-    ctx.arc(boardPx / 2, boardPx / 2, cellPx * 1.1, 0, Math.PI * 2);
+    ctx.arc(boardPx / 2, boardPx / 2, cellPx * 2.1, 0, Math.PI * 2);
     ctx.stroke();
 
     // Center spot
     ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
     ctx.beginPath();
-    ctx.arc(boardPx / 2, boardPx / 2, Math.max(2.5, cellPx * 0.06), 0, Math.PI * 2);
+    ctx.arc(boardPx / 2, boardPx / 2, Math.max(2.5, cellPx * 0.11), 0, Math.PI * 2);
     ctx.fill();
 
     // Penalty box hints top & bottom
-    const boxW = cellPx * 4;
-    const boxH = cellPx * 1.25;
+    const boxW = cellPx * 7;
+    const boxH = cellPx * 2.25;
     ctx.strokeRect((boardPx - boxW) / 2, -1, boxW, boxH);
     ctx.strokeRect((boardPx - boxW) / 2, boardPx - boxH + 1, boxW, boxH);
     ctx.restore();
@@ -427,6 +426,16 @@
     ctx.fillRect(0, 0, boardPx, boardPx);
   }
 
+  function wrapCoord(prev, cur, alpha) {
+    let delta = cur - prev;
+    if (delta > 1) delta -= GRID_SIZE;
+    else if (delta < -1) delta += GRID_SIZE;
+    let pos = prev + delta * alpha;
+    if (pos > GRID_SIZE - 0.5) pos -= GRID_SIZE;
+    else if (pos < -0.5) pos += GRID_SIZE;
+    return pos;
+  }
+
   function getVisualPoint(index, alpha) {
     const cur = snake[index];
     const prev = prevSnake[index] || cur;
@@ -434,9 +443,25 @@
       return { x: (cur.x + 0.5) * cellPx, y: (cur.y + 0.5) * cellPx };
     }
     return {
-      x: (prev.x + (cur.x - prev.x) * alpha + 0.5) * cellPx,
-      y: (prev.y + (cur.y - prev.y) * alpha + 0.5) * cellPx,
+      x: (wrapCoord(prev.x, cur.x, alpha) + 0.5) * cellPx,
+      y: (wrapCoord(prev.y, cur.y, alpha) + 0.5) * cellPx,
     };
+  }
+
+  function traceSnakePath(points, offsetY = 0) {
+    const jumpLimit = cellPx * 1.65;
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y + offsetY);
+    for (let i = 1; i < points.length; i++) {
+      const dx = Math.abs(points[i].x - points[i - 1].x);
+      const dy = Math.abs(points[i].y - points[i - 1].y);
+      if (dx > jumpLimit || dy > jumpLimit) {
+        // Split path across wrap-around edges so no line streaks across the pitch
+        ctx.moveTo(points[i].x, points[i].y + offsetY);
+      } else {
+        ctx.lineTo(points[i].x, points[i].y + offsetY);
+      }
+    }
   }
 
   function drawSnake(alpha) {
@@ -450,39 +475,27 @@
     ctx.lineJoin = "round";
 
     if (points.length > 1) {
-      ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y + 4);
-      for (let i = 1; i < points.length; i++) {
-        ctx.lineTo(points[i].x, points[i].y + 4);
-      }
+      traceSnakePath(points, 3);
       ctx.strokeStyle = "rgba(0, 0, 0, 0.26)";
-      ctx.lineWidth = cellPx * 0.74;
+      ctx.lineWidth = cellPx * 0.8;
       ctx.stroke();
 
       // White jersey trim outline
-      ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length; i++) {
-        ctx.lineTo(points[i].x, points[i].y);
-      }
+      traceSnakePath(points);
       ctx.strokeStyle = "#e8f4fc";
-      ctx.lineWidth = cellPx * 0.72;
+      ctx.lineWidth = cellPx * 0.78;
       ctx.stroke();
 
       // Sky-blue Man City body tube
-      ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length; i++) {
-        ctx.lineTo(points[i].x, points[i].y);
-      }
+      traceSnakePath(points);
       ctx.strokeStyle = "#6cabdd";
-      ctx.lineWidth = cellPx * 0.6;
+      ctx.lineWidth = cellPx * 0.66;
       ctx.stroke();
 
       // Subtle segment dots / jersey bands (from tail toward head)
       for (let i = points.length - 1; i >= 1; i--) {
         const t = i / Math.max(1, points.length - 1);
-        const radius = cellPx * (0.28 - t * 0.06);
+        const radius = cellPx * (0.3 - t * 0.06);
         ctx.fillStyle = i % 2 === 0 ? "#4a91c9" : "#89c5f3";
         ctx.beginPath();
         ctx.arc(points[i].x, points[i].y, radius, 0, Math.PI * 2);
@@ -491,11 +504,11 @@
 
       // Squad number #9 badge on second segment if present
       if (points.length >= 2) {
-        ctx.fillStyle = "rgba(7, 25, 40, 0.68)";
-        ctx.font = `700 ${Math.round(cellPx * 0.25)}px "Barlow Condensed", sans-serif`;
+        ctx.fillStyle = "rgba(7, 25, 40, 0.72)";
+        ctx.font = `700 ${Math.max(10, Math.round(cellPx * 0.34))}px "Barlow Condensed", sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("9", points[1].x, points[1].y + 1);
+        ctx.fillText("9", points[1].x, points[1].y + 0.5);
       }
     }
     ctx.restore();
@@ -503,7 +516,7 @@
     // Haaland Head
     const headPt = points[0];
     const chompScale = chompTimer > 0 ? 1 + Math.sin((chompTimer / 0.22) * Math.PI) * 0.22 : 1;
-    const headRadius = cellPx * 0.45 * chompScale;
+    const headRadius = cellPx * 0.56 * chompScale;
     const angle = DIRS[dir].angle;
 
     ctx.save();
@@ -512,7 +525,7 @@
     // Shadow
     ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
     ctx.beginPath();
-    ctx.arc(0, 4, headRadius + 2, 0, Math.PI * 2);
+    ctx.arc(0, 3, headRadius + 1.5, 0, Math.PI * 2);
     ctx.fill();
 
     // Subtle directional chevron pointer attached to Haaland's ring
@@ -520,9 +533,9 @@
     ctx.rotate(angle);
     ctx.fillStyle = "#f5c542";
     ctx.beginPath();
-    ctx.moveTo(headRadius + cellPx * 0.13, 0);
-    ctx.lineTo(headRadius - cellPx * 0.02, -cellPx * 0.11);
-    ctx.lineTo(headRadius - cellPx * 0.02, cellPx * 0.11);
+    ctx.moveTo(headRadius + cellPx * 0.16, 0);
+    ctx.lineTo(headRadius - cellPx * 0.02, -cellPx * 0.14);
+    ctx.lineTo(headRadius - cellPx * 0.02, cellPx * 0.14);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -530,7 +543,7 @@
     // Crisp sky-blue circular border ring
     ctx.fillStyle = "#6cabdd";
     ctx.beginPath();
-    ctx.arc(0, 0, headRadius + 3.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, headRadius + Math.max(2, cellPx * 0.08), 0, Math.PI * 2);
     ctx.fill();
 
     // Face image (flip horizontally when moving left so he stays upright and faces forward)
@@ -554,7 +567,7 @@
 
     // Thin white inner highlight ring
     ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = Math.max(1.2, cellPx * 0.04);
     ctx.beginPath();
     ctx.arc(0, 0, headRadius, 0, Math.PI * 2);
     ctx.stroke();
@@ -567,9 +580,9 @@
 
     const cx = (fruit.x + 0.5) * cellPx;
     const cy = (fruit.y + 0.5) * cellPx;
-    const bob = Math.sin(elapsed * 5.2) * (cellPx * 0.045);
-    const pulse = 1 + Math.sin(elapsed * 5.2) * 0.055;
-    const r = cellPx * 0.39 * pulse;
+    const bob = Math.sin(elapsed * 5.2) * (cellPx * 0.055);
+    const pulse = 1 + Math.sin(elapsed * 5.2) * 0.06;
+    const r = cellPx * 0.52 * pulse;
 
     ctx.save();
     ctx.translate(cx, cy + bob);
@@ -577,9 +590,9 @@
     // Expanding target glow ring
     const ringAlpha = 0.25 + 0.2 * Math.sin(elapsed * 5.2);
     ctx.strokeStyle = `rgba(245, 197, 66, ${ringAlpha.toFixed(3)})`;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = Math.max(1.8, cellPx * 0.065);
     ctx.beginPath();
-    ctx.arc(0, 0, r + 6 + Math.sin(elapsed * 5.2) * 2.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, r + cellPx * 0.14 + Math.sin(elapsed * 5.2) * 2, 0, Math.PI * 2);
     ctx.stroke();
 
     // Ground shadow
@@ -591,7 +604,7 @@
     // Golden fruit rim
     ctx.fillStyle = "#f5c542";
     ctx.beginPath();
-    ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
+    ctx.arc(0, 0, r + Math.max(1.8, cellPx * 0.07), 0, Math.PI * 2);
     ctx.fill();
 
     if (mbappeLoaded) {
@@ -610,7 +623,7 @@
     }
 
     ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = Math.max(1.2, cellPx * 0.04);
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
@@ -634,15 +647,16 @@
       const alpha = Math.max(0, 1 - progress);
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = `800 ${Math.round(cellPx * 0.34)}px "Barlow Condensed", sans-serif`;
+      ctx.font = `800 ${Math.max(15, Math.round(cellPx * 0.5))}px "Barlow Condensed", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineWidth = 4;
       ctx.strokeStyle = "rgba(7, 25, 40, 0.85)";
-      const fy = f.y - progress * cellPx * 0.65;
-      ctx.strokeText(f.text, f.x, fy);
+      const fx = Math.min(boardPx - 34, Math.max(34, f.x));
+      const fy = Math.max(16, f.y - progress * cellPx * 0.9);
+      ctx.strokeText(f.text, fx, fy);
       ctx.fillStyle = "#f5c542";
-      ctx.fillText(f.text, f.x, fy);
+      ctx.fillText(f.text, fx, fy);
       ctx.restore();
     }
   }

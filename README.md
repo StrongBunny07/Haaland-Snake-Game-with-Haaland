@@ -1,15 +1,15 @@
 # Haaland Snake Game
 
-A classic Snake game played on an **8×8 football pitch** where **Erling Haaland** is the snake's head chasing smiling/laughing **Kylian Mbappé** fruits.
+A Snake game played on a **15×15 football pitch** where **Erling Haaland** is the snake's head chasing smiling/laughing **Kylian Mbappé** fruits.
 
 ## Features
 
-- **8×8 striped football pitch** with subtle halfway line, center circle, and penalty box markings
+- **15×15 striped football pitch** with subtle halfway line, center circle, and penalty box markings
 - **Haaland face cutout** as the snake head with directional indicator & smooth horizontal facing flip
 - **Laughing Mbappé face cutout** as the bobbing fruit target
-- **Classic rules**: grow with every fruit eaten, game over on wall or self-collision, **Golden Boot victory** if you fill all 64 squares
+- **Wrap-around edges**: crossing any touchline wraps Haaland seamlessly to the opposite side — the game ends **only** when Haaland catches/bites himself (with a **Golden Boot victory** if you fill all 225 squares)
 - **Input buffering** so fast turns never accidentally reverse into yourself
-- **Three tempos**: `Chill`, `Match`, and `Turbo` (speeds up gradually as you score)
+- **Three relaxed tempos**: `Chill` (`420 ms`), `Match` (`340 ms`), and `Turbo` (`240 ms`), speeding up gently as you score
 - **Persistent best score** stored in `localStorage`
 - **Desktop & mobile friendly**: Arrow keys, `WASD`, swipe gestures, and on-screen D-pad
 - **Lightweight Web Audio sound effects** with mute toggle

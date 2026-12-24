@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Haaland Snake — 8×8 Pitch Edition</title>
-  <meta name="description" content="Play classic Snake on an 8×8 football pitch with Erling Haaland as the snake head chasing laughing Kylian Mbappé fruits." />
+  <title>Haaland Snake — 15×15 Pitch Edition</title>
+  <meta name="description" content="Play Snake on a 15×15 football pitch with Erling Haaland chasing laughing Kylian Mbappé fruits. Walls wrap around — only catching yourself ends the game." />
   <link rel="icon" type="image/png" href="assets/haaland-head.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,7 +16,7 @@
     <header class="header">
       <div class="title-group">
         <h1>Haaland Snake</h1>
-        <p class="subtitle">8×8 pitch · eat the Mbappé fruits · don't hit walls or yourself</p>
+        <p class="subtitle">15×15 pitch · walls wrap around · game ends only if you catch yourself</p>
       </div>
     </header>
 
@@ -31,7 +31,7 @@
       </div>
       <div class="stat stat-divider">
         <span class="stat-label">Length</span>
-        <span class="stat-value" id="lengthValue">3<small>/64</small></span>
+        <span class="stat-value" id="lengthValue">3<small>/225</small></span>
       </div>
       <div class="hud-actions">
         <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause or resume game" title="Pause (P)" disabled>
@@ -67,7 +67,7 @@
 
     <section class="board-shell">
       <div class="board-frame">
-        <canvas id="gameCanvas" width="512" height="512" aria-label="8 by 8 Haaland Snake game board"></canvas>
+        <canvas id="gameCanvas" width="525" height="525" aria-label="15 by 15 Haaland Snake game board"></canvas>
 
         <!-- Start Overlay -->
         <div id="startOverlay" class="overlay">
@@ -81,7 +81,7 @@
             </div>
           </div>
           <h2>Kick Off</h2>
-          <p class="overlay-copy">Use Arrow keys, WASD, or swipe to guide Haaland across the 8×8 pitch.</p>
+          <p class="overlay-copy">Use Arrow keys, WASD, or swipe across the 15×15 pitch. Edges wrap around — the game ends only if Haaland catches himself.</p>
           <button id="startBtn" class="primary-btn" type="button">Start Match</button>
         </div>
 
@@ -96,7 +96,7 @@
         <div id="endOverlay" class="overlay hidden">
           <p id="endKicker" class="end-kicker">Full Time</p>
           <h2 id="endTitle">Game Over</h2>
-          <p id="endReason" class="overlay-copy">Haaland ran into the touchline.</p>
+          <p id="endReason" class="overlay-copy">Haaland caught his own tail.</p>
           <div class="end-stats">
             <div>
               <span class="end-stat-label">Score</span>
@@ -108,7 +108,7 @@
             </div>
             <div>
               <span class="end-stat-label">Length</span>
-              <span class="end-stat-value" id="finalLength">3/64</span>
+              <span class="end-stat-value" id="finalLength">3/225</span>
             </div>
           </div>
           <button id="restartBtn" class="primary-btn" type="button">Play Again</button>
