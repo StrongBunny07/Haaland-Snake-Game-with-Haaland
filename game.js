@@ -30,20 +30,17 @@
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
 
+  const startScreen = document.getElementById("startScreen");
+  const gameScreen = document.getElementById("gameScreen");
   const scoreValueEl = document.getElementById("scoreValue");
   const bestValueEl = document.getElementById("bestValue");
-  const lengthValueEl = document.getElementById("lengthValue");
 
-  const startOverlay = document.getElementById("startOverlay");
   const pauseOverlay = document.getElementById("pauseOverlay");
   const endOverlay = document.getElementById("endOverlay");
 
-  const endKickerEl = document.getElementById("endKicker");
   const endTitleEl = document.getElementById("endTitle");
-  const endReasonEl = document.getElementById("endReason");
   const finalScoreEl = document.getElementById("finalScore");
   const finalBestEl = document.getElementById("finalBest");
-  const finalLengthEl = document.getElementById("finalLength");
 
   const startBtn = document.getElementById("startBtn");
   const resumeBtn = document.getElementById("resumeBtn");
@@ -209,7 +206,6 @@
   function updateHud() {
     scoreValueEl.textContent = String(score);
     bestValueEl.textContent = String(bestScore);
-    lengthValueEl.innerHTML = `${snake.length}<small>/${TOTAL_CELLS}</small>`;
   }
 
   function syncSpeedButtons() {
@@ -219,7 +215,9 @@
   }
 
   function setOverlay() {
-    startOverlay.classList.toggle("hidden", state !== "ready");
+    const isReady = state === "ready";
+    startScreen.classList.toggle("hidden", !isReady);
+    gameScreen.classList.toggle("hidden", isReady);
     pauseOverlay.classList.toggle("hidden", state !== "paused");
     endOverlay.classList.toggle("hidden", state !== "gameover" && state !== "victory");
 
@@ -234,6 +232,8 @@
     initMatch();
     state = "playing";
     setOverlay();
+    resizeCanvas();
+    render();
   }
 
   function togglePause() {
@@ -247,7 +247,7 @@
     }
   }
 
-  function endGame(victory, reason) {
+  function endGame(victory) {
     state = victory ? "victory" : "gameover";
     if (score > bestScore) {
       bestScore = score;
@@ -256,16 +256,10 @@
     updateHud();
 
     if (victory) {
-      endKickerEl.textContent = `Clean Sweep · ${TOTAL_CELLS}/${TOTAL_CELLS}`;
-      endKickerEl.classList.add("victory");
       endTitleEl.textContent = "Golden Boot!";
-      endReasonEl.textContent = `Haaland cleared the entire ${GRID_SIZE}×${GRID_SIZE} pitch.`;
       sfxVictory();
     } else {
-      endKickerEl.textContent = "Full Time";
-      endKickerEl.classList.remove("victory");
       endTitleEl.textContent = "Game Over";
-      endReasonEl.textContent = reason;
       shakeTimer = 0.28;
       flashTimer = 0.24;
       sfxWhistle();
@@ -273,16 +267,11 @@
 
     finalScoreEl.textContent = String(score);
     finalBestEl.textContent = String(bestScore);
-    finalLengthEl.textContent = `${snake.length}/${TOTAL_CELLS}`;
     setOverlay();
   }
 
   function queueDirection(nextDir) {
-    if (!DIRS[nextDir]) return;
-    if (state === "ready") {
-      startGame();
-    }
-    if (state !== "playing") return;
+    if (!DIRS[nextDir] || state !== "playing") return;
 
     const lastPlanned = dirQueue.length > 0 ? dirQueue[dirQueue.length - 1] : dir;
     if (nextDir === lastPlanned || nextDir === OPPOSITE[lastPlanned]) return;
@@ -342,7 +331,7 @@
     const hitSelf = bodyToCheck.some((seg) => seg.x === next.x && seg.y === next.y);
 
     if (hitSelf) {
-      endGame(false, "Haaland caught his own tail.");
+      endGame(false);
       return;
     }
 
@@ -835,8 +824,10 @@
   });
 
   window.addEventListener("resize", () => {
-    resizeCanvas();
-    render();
+    if (state !== "ready") {
+      resizeCanvas();
+      render();
+    }
   });
 
   // Boot

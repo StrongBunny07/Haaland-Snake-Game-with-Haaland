@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Haaland Snake — 15×15 Pitch Edition</title>
-  <meta name="description" content="Play Snake on a 15×15 football pitch with Erling Haaland chasing laughing Kylian Mbappé fruits. Walls wrap around — only catching yourself ends the game." />
+  <title>Haaland vs Mbappé</title>
   <link rel="icon" type="image/png" href="assets/haaland-head.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,14 +11,22 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="header">
-      <div class="title-group">
-        <h1>Haaland Snake</h1>
-        <p class="subtitle">15×15 pitch · walls wrap around · game ends only if you catch yourself</p>
+  <!-- First Screen: Only Haaland vs Mbappé + Start -->
+  <section id="startScreen" class="start-screen" aria-label="Start screen">
+    <div class="matchup matchup-hero">
+      <div class="face-token haaland-token">
+        <img src="assets/haaland-head.png" alt="Erling Haaland" />
       </div>
-    </header>
+      <span class="vs-badge">VS</span>
+      <div class="face-token mbappe-token">
+        <img src="assets/mbappe-fruit.png" alt="Kylian Mbappé" />
+      </div>
+    </div>
+    <button id="startBtn" class="primary-btn start-btn" type="button">Start</button>
+  </section>
 
+  <!-- Board Screen -->
+  <main id="gameScreen" class="app hidden">
     <section class="hud" aria-label="Scoreboard">
       <div class="stat">
         <span class="stat-label">Score</span>
@@ -29,12 +36,8 @@
         <span class="stat-label">Best</span>
         <span class="stat-value stat-gold" id="bestValue">0</span>
       </div>
-      <div class="stat stat-divider">
-        <span class="stat-label">Length</span>
-        <span class="stat-value" id="lengthValue">3<small>/225</small></span>
-      </div>
       <div class="hud-actions">
-        <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause or resume game" title="Pause (P)" disabled>
+        <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause or resume game" title="Pause (P)">
           <svg id="pauseIcon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor" />
             <rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor" />
@@ -56,8 +59,7 @@
       </div>
     </section>
 
-    <section class="controls-bar" aria-label="Difficulty selector">
-      <span class="controls-label">Tempo</span>
+    <section class="controls-bar" aria-label="Tempo">
       <div class="segmented" role="group" aria-label="Game speed">
         <button type="button" class="seg-btn" data-speed="chill">Chill</button>
         <button type="button" class="seg-btn active" data-speed="match">Match</button>
@@ -67,36 +69,17 @@
 
     <section class="board-shell">
       <div class="board-frame">
-        <canvas id="gameCanvas" width="525" height="525" aria-label="15 by 15 Haaland Snake game board"></canvas>
-
-        <!-- Start Overlay -->
-        <div id="startOverlay" class="overlay">
-          <div class="matchup">
-            <div class="face-token haaland-token">
-              <img src="assets/haaland-head.png" alt="Erling Haaland" />
-            </div>
-            <span class="vs-badge">VS</span>
-            <div class="face-token mbappe-token">
-              <img src="assets/mbappe-fruit.png" alt="Kylian Mbappé" />
-            </div>
-          </div>
-          <h2>Kick Off</h2>
-          <p class="overlay-copy">Use Arrow keys, WASD, or swipe across the 15×15 pitch. Edges wrap around — the game ends only if Haaland catches himself.</p>
-          <button id="startBtn" class="primary-btn" type="button">Start Match</button>
-        </div>
+        <canvas id="gameCanvas" width="525" height="525" aria-label="Game board"></canvas>
 
         <!-- Pause Overlay -->
         <div id="pauseOverlay" class="overlay hidden">
           <h2>Paused</h2>
-          <p class="overlay-copy">Press <strong>P</strong> or Space to resume.</p>
           <button id="resumeBtn" class="primary-btn" type="button">Resume</button>
         </div>
 
         <!-- Game Over / Victory Overlay -->
         <div id="endOverlay" class="overlay hidden">
-          <p id="endKicker" class="end-kicker">Full Time</p>
           <h2 id="endTitle">Game Over</h2>
-          <p id="endReason" class="overlay-copy">Haaland caught his own tail.</p>
           <div class="end-stats">
             <div>
               <span class="end-stat-label">Score</span>
@@ -106,33 +89,18 @@
               <span class="end-stat-label">Best</span>
               <span class="end-stat-value stat-gold" id="finalBest">0</span>
             </div>
-            <div>
-              <span class="end-stat-label">Length</span>
-              <span class="end-stat-value" id="finalLength">3/225</span>
-            </div>
           </div>
           <button id="restartBtn" class="primary-btn" type="button">Play Again</button>
         </div>
       </div>
     </section>
 
-    <section class="dpad" aria-label="Touch direction controls">
+    <section class="dpad" aria-label="Direction controls">
       <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move up">▲</button>
       <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move left">◀</button>
       <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move down">▼</button>
       <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move right">▶</button>
     </section>
-
-    <footer class="footer">
-      <p class="key-hint">Keys: <strong>↑ ↓ ← →</strong> or <strong>W A S D</strong> · <strong>P</strong> Pause · <strong>Space</strong> Start / Restart</p>
-      <p class="credits">
-        Photos via Wikimedia Commons:
-        <a href="https://commons.wikimedia.org/wiki/File:Erling_Haaland_2023_(cropped-v2).jpg" target="_blank" rel="noopener">Erling Haaland</a>
-        (Jacek Stanislawek, CC BY-SA 4.0) ·
-        <a href="https://commons.wikimedia.org/wiki/File:Picture_with_Mbapp%C3%A9_(cropped)_(cropped).jpg" target="_blank" rel="noopener">Kylian Mbappé</a>
-        (CC0)
-      </p>
-    </footer>
   </main>
 
   <script src="game.js"></script>
