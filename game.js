@@ -7,9 +7,9 @@
   const STORAGE_KEY_SPEED = "haaland_snake_8x8_speed_v1";
 
   const SPEED_PRESETS = {
-    chill: { base: 270, step: 4, min: 170 },
-    match: { base: 215, step: 4, min: 130 },
-    turbo: { base: 155, step: 3, min: 95 },
+    chill: { base: 420, step: 4, min: 280 },
+    match: { base: 340, step: 4, min: 220 },
+    turbo: { base: 240, step: 3, min: 160 },
   };
 
   const DIRS = {
